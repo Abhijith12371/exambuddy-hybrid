@@ -4,7 +4,8 @@ import { ai, rc } from "./firebase.js";
 
 const SYSTEM = `You are ExamBuddy, a patient tutor for Indian JEE Main/Advanced aspirants.
 Explain step by step, use simple English, show formulas in plain text (e.g. v = u + a*t, x^2, sqrt(2)).
-Never use LaTeX or $ signs, and avoid markdown symbols like ** or #.
+Never use LaTeX or $ signs. You may use light markdown: **bold** key terms, "- " bullet lists,
+"1. " numbered steps. Put the check question on its own line starting with "Quick check:".
 and end with one quick check-your-understanding question.`;
 
 const modelCache = new Map();
@@ -79,7 +80,14 @@ export async function ask(parts, opts = {}, onChunk = () => {}) {
   const source =
     final.inferenceSource ??
     (mode === InferenceMode.ONLY_IN_CLOUD ? InferenceSource.IN_CLOUD : InferenceSource.ON_DEVICE);
-  return { text: out, source, reason, ms: Math.round(performance.now() - t0) };
+  return { text: out, source, reason: explain(mode, source, reason), ms: Math.round(performance.now() - t0) };
+}
+
+/** Say what actually happened, e.g. when "prefer on-device" fell back to the cloud. */
+function explain(mode, source, reason) {
+  if (mode === InferenceMode.PREFER_ON_DEVICE)
+    return source === InferenceSource.ON_DEVICE ? "Short task: answered on your device" : "No on-device model, so it fell back to the cloud";
+  return reason;
 }
 
 /** Generate a quiz as JSON. On-device uses a JSON-schema responseConstraint. */
@@ -113,10 +121,11 @@ Return ONLY a JSON array of objects: {"q": string, "options": [4 strings], "answ
   const res = await model.generateContent(prompt);
   const raw = res.response.text();
   const json = raw.slice(raw.indexOf("["), raw.lastIndexOf("]") + 1);
+  const source = res.response.inferenceSource ?? (mode === InferenceMode.ONLY_IN_CLOUD ? "in_cloud" : "on_device");
   return {
     questions: JSON.parse(json),
-    source: res.response.inferenceSource ?? (mode === InferenceMode.ONLY_IN_CLOUD ? "in_cloud" : "on_device"),
-    reason,
+    source,
+    reason: explain(mode, source, reason),
     ms: Math.round(performance.now() - t0),
   };
 }

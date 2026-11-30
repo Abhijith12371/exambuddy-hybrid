@@ -7,3 +7,4 @@ dist
 .firebaserc
 *.log
 .claude/
+SUBMISSION_DRAFT.md

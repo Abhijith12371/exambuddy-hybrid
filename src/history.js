@@ -19,7 +19,7 @@ export async function saveEntry({ kind, prompt, answer, source }) {
 export function watchHistory(cb) {
   const uid = auth.currentUser?.uid;
   if (!uid) return () => {};
-  const q = query(collection(db, "users", uid, "history"), orderBy("createdAt", "desc"), limit(20));
+  const q = query(collection(db, "users", uid, "history"), orderBy("createdAt", "desc"), limit(50));
   return onSnapshot(
     q,
     (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),

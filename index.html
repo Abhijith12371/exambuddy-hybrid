@@ -5,72 +5,167 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ExamBuddy Hybrid</title>
     <meta name="description" content="A JEE study companion that runs AI on-device with Gemini Nano and falls back to the cloud." />
+    <meta name="theme-color" content="#4f46e5" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M17.5 5 9 18h6l-1.5 9L23 14h-6z' fill='white'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <header class="top">
-      <div class="brand">ExamBuddy <span>Hybrid</span></div>
-      <div class="status">
-        <span id="net" class="chip">…</span>
-        <span id="nano" class="chip">Checking Nano…</span>
-        <button id="dl" class="ghost" hidden>Download Nano</button>
-      </div>
-    </header>
-
-    <nav class="tabs" role="tablist">
-      <button data-tab="explain" class="active">Explain</button>
-      <button data-tab="quiz">Quiz me</button>
-      <button data-tab="summarize">Summarise chapter</button>
-      <button data-tab="photo">Solve from photo</button>
-      <button data-tab="history">History</button>
-    </nav>
-
-    <main>
-      <section id="tab-explain" class="panel">
-        <div class="row">
-          <select id="subject">
-            <option>Physics</option><option>Chemistry</option><option>Mathematics</option>
-          </select>
-          <label class="private"><input type="checkbox" id="explain-private" /> Keep private (on-device only)</label>
+    <div class="shell">
+      <!-- Sidebar (desktop) / bottom bar (mobile) -->
+      <aside class="side">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M13.5 2 5 14.5h6L9.5 22 19 9.5h-6z" /></svg>
+          </span>
+          <span class="brand-text">ExamBuddy<small>Hybrid</small></span>
         </div>
-        <textarea id="explain-in" rows="3" placeholder="e.g. Why is the work done by a conservative force path-independent?"></textarea>
-        <button id="explain-go" class="primary">Explain</button>
-      </section>
+        <nav class="nav" role="tablist" aria-label="Study modes">
+          <button data-tab="explain" class="active" role="tab">
+            <svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.7V18a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 3Zm-2 18h4" /></svg>
+            <span>Explain</span>
+          </button>
+          <button data-tab="quiz" role="tab">
+            <svg viewBox="0 0 24 24"><path d="M9 11l2 2 4-4M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" /></svg>
+            <span>Quiz</span>
+          </button>
+          <button data-tab="summarize" role="tab">
+            <svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm2 9h6m-6 4h6" /></svg>
+            <span>Summarise</span>
+          </button>
+          <button data-tab="photo" role="tab">
+            <svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Zm8 9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" /></svg>
+            <span>Photo</span>
+          </button>
+          <button data-tab="history" role="tab">
+            <svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M3.5 12a8.5 8.5 0 1 0 2.5-6M3 4v4h4" /></svg>
+            <span>History</span>
+          </button>
+        </nav>
 
-      <section id="tab-quiz" class="panel" hidden>
-        <input id="quiz-in" placeholder="Topic, e.g. Rotational motion – moment of inertia" />
-        <button id="quiz-go" class="primary">Generate quiz</button>
-        <div id="quiz-box"></div>
-      </section>
-
-      <section id="tab-summarize" class="panel" hidden>
-        <p class="hint">Paste notes or a chapter. Short text is summarised on-device; long chapters go to the cloud.</p>
-        <textarea id="sum-in" rows="8" placeholder="Paste your notes…"></textarea>
-        <div class="row">
-          <span id="sum-count" class="hint">0 chars</span>
-          <label class="private"><input type="checkbox" id="sum-private" /> Keep private (on-device only)</label>
+        <div class="engine card-lite">
+          <p class="eyebrow">AI engine</p>
+          <div class="engine-row"><span class="dot" id="nano-dot"></span><span id="nano">Checking Gemini Nano…</span></div>
+          <div class="engine-row net-row"><span class="dot" id="net-dot"></span><span id="net">…</span></div>
+          <button id="dl" class="btn-sm" hidden>Download Gemini Nano</button>
+          <div class="tally" id="tally" hidden>
+            <div><b id="tally-device">0</b><span>on-device</span></div>
+            <div><b id="tally-cloud">0</b><span>cloud</span></div>
+          </div>
         </div>
-        <button id="sum-go" class="primary">Summarise + key formulas</button>
-      </section>
+      </aside>
 
-      <section id="tab-photo" class="panel" hidden>
-        <p class="hint">Snap a problem from your book. Images use the cloud model.</p>
-        <input type="file" id="photo-in" accept="image/*" capture="environment" />
-        <img id="photo-preview" alt="" hidden />
-        <button id="photo-go" class="primary">Solve step by step</button>
-      </section>
+      <main class="main">
+        <!-- Explain -->
+        <section id="tab-explain" class="panel">
+          <header class="hero">
+            <h1>Ask any doubt</h1>
+            <p>Step-by-step explanations for JEE Physics, Chemistry and Maths. Short doubts are answered on your device, so it's instant, free and works offline.</p>
+          </header>
+          <div class="composer">
+            <div class="seg" id="subject" role="radiogroup" aria-label="Subject">
+              <button class="on" data-v="Physics">Physics</button>
+              <button data-v="Chemistry">Chemistry</button>
+              <button data-v="Mathematics">Maths</button>
+            </div>
+            <textarea id="explain-in" rows="3" placeholder="Why is the work done by a conservative force path-independent?"></textarea>
+            <div class="composer-foot">
+              <label class="switch"><input type="checkbox" id="explain-private" /><span class="track"></span>Keep private</label>
+              <span class="route-hint" data-for="explain"></span>
+              <button id="explain-go" class="btn">Explain <kbd>Ctrl ↵</kbd></button>
+            </div>
+          </div>
+          <div class="chips" data-target="explain-in">
+            <button>Difference between mass and weight</button>
+            <button>What is hybridisation in chemistry?</button>
+            <button>Intuition behind integration by parts</button>
+            <button>Why does a satellite not fall to Earth?</button>
+          </div>
+        </section>
 
-      <section id="tab-history" class="panel" hidden>
-        <ul id="history-list" class="history"></ul>
-      </section>
+        <!-- Quiz -->
+        <section id="tab-quiz" class="panel" hidden>
+          <header class="hero">
+            <h1>Quiz yourself</h1>
+            <p>Five JEE-style MCQs on any topic, with instant scoring and a one-line reason for every answer.</p>
+          </header>
+          <div class="composer row-composer">
+            <input id="quiz-in" placeholder="Topic, e.g. Rotational motion: moment of inertia" />
+            <button id="quiz-go" class="btn">Generate</button>
+          </div>
+          <span class="route-hint" data-for="quiz"></span>
+          <div class="chips" data-target="quiz-in">
+            <button>Projectile motion</button>
+            <button>Chemical equilibrium</button>
+            <button>Definite integrals</button>
+            <button>Electrostatics: Gauss's law</button>
+          </div>
+          <div id="quiz-progress" class="progress" hidden><div></div></div>
+          <div id="quiz-box" class="quiz"></div>
+        </section>
 
-      <section id="output" class="output" hidden>
-        <div class="meta"><span id="badge" class="badge"></span><span id="why" class="hint"></span></div>
-        <div id="answer" class="answer"></div>
-      </section>
-    </main>
+        <!-- Summarise -->
+        <section id="tab-summarize" class="panel" hidden>
+          <header class="hero">
+            <h1>Summarise a chapter</h1>
+            <p>Paste notes and get revision bullets, every key formula and one common mistake. Short notes stay on-device; long chapters go to the cloud.</p>
+          </header>
+          <div class="composer">
+            <textarea id="sum-in" rows="9" placeholder="Paste your notes or a chapter here…"></textarea>
+            <div class="meter"><div id="sum-meter"></div></div>
+            <div class="composer-foot">
+              <label class="switch"><input type="checkbox" id="sum-private" /><span class="track"></span>Keep private</label>
+              <span class="route-hint" data-for="summarize"></span>
+              <span id="sum-count" class="muted">0 chars</span>
+              <button id="sum-go" class="btn">Summarise</button>
+            </div>
+          </div>
+        </section>
 
-    <footer>Runs on <b>Firebase AI Logic</b> hybrid inference · Gemini Nano on-device · Gemini in the cloud</footer>
+        <!-- Photo -->
+        <section id="tab-photo" class="panel" hidden>
+          <header class="hero">
+            <h1>Solve from a photo</h1>
+            <p>Snap a problem from your textbook or paper. Images go to Gemini in the cloud for a worked solution.</p>
+          </header>
+          <label class="drop" id="drop">
+            <input type="file" id="photo-in" accept="image/*" capture="environment" />
+            <img id="photo-preview" alt="Selected problem" hidden />
+            <span class="drop-empty" id="drop-empty">
+              <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
+              <b>Drop a photo or tap to choose</b>
+              <span class="muted">JPG or PNG · phone camera works too</span>
+            </span>
+          </label>
+          <div class="composer-foot plain">
+            <span class="route-hint" data-for="photo"></span>
+            <button id="photo-go" class="btn" disabled>Solve step by step</button>
+          </div>
+        </section>
+
+        <!-- History -->
+        <section id="tab-history" class="panel" hidden>
+          <header class="hero">
+            <h1>Your study history</h1>
+            <p>Saved on this device and synced to the cloud when you're online. Tap an entry to read it again.</p>
+          </header>
+          <ul id="history-list" class="history"></ul>
+        </section>
+
+        <!-- Shared answer card -->
+        <article id="output" class="answer-card" hidden aria-live="polite">
+          <header class="answer-head">
+            <span id="badge" class="badge"></span>
+            <span id="why" class="muted"></span>
+            <button id="copy" class="icon-btn" title="Copy answer" aria-label="Copy answer">
+              <svg viewBox="0 0 24 24"><path d="M9 9h10v10H9zM5 15V5h10" /></svg>
+            </button>
+          </header>
+          <div id="answer" class="prose"></div>
+        </article>
+
+        <footer class="foot">Powered by <b>Firebase AI Logic</b> hybrid inference · Gemini Nano on-device · Gemini in the cloud</footer>
+      </main>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
