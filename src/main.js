@@ -106,7 +106,8 @@ $("dl").onclick = async () => {
 function predict(opts) {
   const { mode, reason } = route(opts);
   const nanoReady = nanoStatus === "available";
-  if (mode === InferenceMode.ONLY_IN_CLOUD) return { where: "cloud", text: `☁️ Cloud · ${reason}` };
+  if (mode === InferenceMode.ONLY_IN_CLOUD || mode === InferenceMode.PREFER_IN_CLOUD)
+    return { where: "cloud", text: `☁️ Cloud · ${reason}` };
   if (mode === InferenceMode.ONLY_ON_DEVICE)
     return nanoReady
       ? { where: "device", text: `⚡ On-device · ${reason}` }
@@ -126,7 +127,7 @@ function setHint(name, opts) {
 
 function refreshHints() {
   setHint("explain", { text: $("explain-in").value, private: $("explain-private").checked });
-  setHint("quiz", { text: $("quiz-in").value });
+  setHint("quiz", { text: $("quiz-in").value, task: "quiz" });
   setHint("summarize", { text: $("sum-in").value, private: $("sum-private").checked });
   setHint("photo", { hasImage: true });
 }
@@ -583,9 +584,13 @@ $("quiz-go").onclick = async () => {
   $("quiz-progress").before($("output"));
   showPending($("quiz-go"));
   try {
-    const { questions, ...meta } = await makeQuiz(topic);
+    const { questions, checkAnswers, ...meta } = await makeQuiz(topic);
     showResult(meta);
-    $("answer").innerHTML = `<p><strong>${questions.length} questions</strong> on ${escapeHtml(topic)}. Pick an option to check your answer.</p>`;
+    $("answer").innerHTML =
+      `<p><strong>${questions.length} questions</strong> on ${escapeHtml(topic)}. Pick an option to check your answer.</p>` +
+      (checkAnswers
+        ? `<p class="check">⚠️ <strong>Made offline by Gemini Nano.</strong> On-device answer keys can occasionally be wrong, so double-check any that look off. Regenerate when you're back online for cloud-checked answers.</p>`
+        : "");
     renderQuiz(questions, $("quiz-box"));
     saveEntry({ kind: "quiz", prompt: topic, answer: JSON.stringify(questions), source: meta.source });
   } catch (e) {

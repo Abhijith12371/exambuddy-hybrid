@@ -1,12 +1,12 @@
 // Hybrid inference layer: one place that decides WHERE each prompt runs.
-import { getGenerativeModel, InferenceMode, InferenceSource } from "firebase/ai";
+import { getGenerativeModel, InferenceMode, InferenceSource, ThinkingLevel } from "firebase/ai";
 import { ai, rc } from "./firebase.js";
 
 const SYSTEM = `You are ExamBuddy, a patient tutor for Indian JEE Main/Advanced aspirants.
 Explain step by step, use simple English, show formulas in plain text (e.g. v = u + a*t, x^2, sqrt(2)).
 Never use LaTeX or $ signs. You may use light markdown: **bold** key terms, "- " bullet lists,
-"1. " numbered steps. Put the check question on its own line starting with "Quick check:".
-and end with one quick check-your-understanding question.`;
+"1. " numbered steps. End with one check-your-understanding question on its own line
+starting with "Quick check:".`;
 
 const modelCache = new Map();
 function modelFor(mode) {
@@ -50,13 +50,17 @@ export async function downloadOnDeviceModel(onProgress) {
  *  - offline                -> on-device only
  *  - private notes          -> on-device only (never leaves the laptop)
  *  - long input (> limit)   -> cloud only (Nano context is small)
+ *  - quiz (online)          -> prefer cloud: answer keys must be right, and Nano
+ *                              sometimes marks the wrong option (Remote Config: quiz_routing)
  *  - everything else        -> prefer on-device, SDK falls back to cloud
  */
-export function route({ text = "", hasImage = false, private: isPrivate = false }) {
+export function route({ text = "", hasImage = false, private: isPrivate = false, task = "" }) {
   const limit = rc.number("ondevice_max_chars");
   if (!navigator.onLine) return { mode: InferenceMode.ONLY_ON_DEVICE, reason: "You're offline" };
   if (isPrivate) return { mode: InferenceMode.ONLY_ON_DEVICE, reason: "Private: stays on this device" };
   if (hasImage) return { mode: InferenceMode.ONLY_IN_CLOUD, reason: "Photo needs the cloud model" };
+  if (task === "quiz" && rc.string("quiz_routing") !== "device_first")
+    return { mode: InferenceMode.PREFER_IN_CLOUD, reason: "Quizzes need reliable answer keys" };
   if (text.length > limit)
     return { mode: InferenceMode.ONLY_IN_CLOUD, reason: `Long input (${text.length} > ${limit} chars)` };
   return { mode: InferenceMode.PREFER_ON_DEVICE, reason: "Short task: on-device first" };
@@ -87,6 +91,8 @@ export async function ask(parts, opts = {}, onChunk = () => {}) {
 function explain(mode, source, reason) {
   if (mode === InferenceMode.PREFER_ON_DEVICE)
     return source === InferenceSource.ON_DEVICE ? "Short task: answered on your device" : "No on-device model, so it fell back to the cloud";
+  if (mode === InferenceMode.PREFER_IN_CLOUD && source === InferenceSource.ON_DEVICE)
+    return "Cloud unreachable, so it was generated on your device";
   return reason;
 }
 
@@ -105,25 +111,51 @@ export async function makeQuiz(topic, n = rc.number("quiz_size")) {
       required: ["q", "options", "answer", "why"],
     },
   };
-  const { mode, reason } = route({ text: topic });
+  const { mode, reason } = route({ text: topic, task: "quiz" });
   const model = getGenerativeModel(ai, {
     mode,
     inCloudParams: {
-      model: rc.string("cloud_model"),
-      generationConfig: { responseMimeType: "application/json" },
+      model: rc.string("quiz_model"),
+      generationConfig: {
+        responseMimeType: "application/json",
+        // let the model work each problem out before committing to an answer key
+        thinkingConfig: { thinkingLevel: ThinkingLevel.HIGH },
+      },
     },
     onDeviceParams: { promptOptions: { responseConstraint: schema } },
   });
   const prompt = `Create ${n} JEE-level multiple-choice questions on: "${topic}".
 Write maths in plain text (e.g. v = 3i + 4j, g = 10 m/s^2), never LaTeX or $ signs.
+Every question must include all the data needed to solve it. The 4 options must all be different.
+Solve each question yourself before choosing "answer", and make sure "why" agrees with it.
 Return ONLY a JSON array of objects: {"q": string, "options": [4 strings], "answer": index 0-3, "why": one-line explanation}.`;
   const t0 = performance.now();
   const res = await model.generateContent(prompt);
   const raw = res.response.text();
   const json = raw.slice(raw.indexOf("["), raw.lastIndexOf("]") + 1);
-  const source = res.response.inferenceSource ?? (mode === InferenceMode.ONLY_IN_CLOUD ? "in_cloud" : "on_device");
+  const source =
+    res.response.inferenceSource ??
+    (mode === InferenceMode.ONLY_IN_CLOUD || mode === InferenceMode.PREFER_IN_CLOUD ? "in_cloud" : "on_device");
+  // Drop malformed questions (wrong option count, duplicate options, bad answer index).
+  const questions = JSON.parse(json).filter(
+    (q) =>
+      q && typeof q.q === "string" && Array.isArray(q.options) && q.options.length === 4 &&
+      new Set(q.options.map((o) => String(o).trim().toLowerCase())).size === 4 &&
+      Number.isInteger(q.answer) && q.answer >= 0 && q.answer <= 3
+  );
+  if (!questions.length) throw new Error("The model couldn't produce a valid quiz. Please try again.");
+  // Models tend to put the right answer first; shuffle so it isn't always "A".
+  for (const q of questions) {
+    const correct = q.options[q.answer];
+    for (let i = q.options.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [q.options[i], q.options[j]] = [q.options[j], q.options[i]];
+    }
+    q.answer = q.options.indexOf(correct);
+  }
   return {
-    questions: JSON.parse(json),
+    questions,
+    checkAnswers: source === "on_device", // Nano-made keys can be wrong: tell the student
     source,
     reason: explain(mode, source, reason),
     ms: Math.round(performance.now() - t0),

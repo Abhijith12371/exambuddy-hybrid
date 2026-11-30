@@ -74,6 +74,12 @@ remoteConfig.defaultConfig = {
   cloud_model: "gemini-3.5-flash-lite",
   // Number of quiz questions to generate.
   quiz_size: 5,
+  // Where quizzes run when online: "cloud_first" (accurate answer keys) or "device_first".
+  // Gemini Nano writes good explanations but can get MCQ answer keys wrong.
+  quiz_routing: "cloud_first",
+  // Quizzes use the cloud model with thinking on: without it, flash-lite got most JEE
+  // answer keys wrong in testing. (gemini-3.5-flash returned "high demand" 500s.)
+  quiz_model: "gemini-3.5-flash-lite",
 };
 export async function loadRemoteConfig() {
   try {
