@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ExamBuddy Hybrid</title>
+    <meta name="description" content="A JEE study companion that runs AI on-device with Gemini Nano and falls back to the cloud." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">ExamBuddy <span>Hybrid</span></div>
+      <div class="status">
+        <span id="net" class="chip">…</span>
+        <span id="nano" class="chip">Checking Nano…</span>
+        <button id="dl" class="ghost" hidden>Download Nano</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button data-tab="explain" class="active">Explain</button>
+      <button data-tab="quiz">Quiz me</button>
+      <button data-tab="summarize">Summarise chapter</button>
+      <button data-tab="photo">Solve from photo</button>
+      <button data-tab="history">History</button>
+    </nav>
+
+    <main>
+      <section id="tab-explain" class="panel">
+        <div class="row">
+          <select id="subject">
+            <option>Physics</option><option>Chemistry</option><option>Mathematics</option>
+          </select>
+          <label class="private"><input type="checkbox" id="explain-private" /> Keep private (on-device only)</label>
+        </div>
+        <textarea id="explain-in" rows="3" placeholder="e.g. Why is the work done by a conservative force path-independent?"></textarea>
+        <button id="explain-go" class="primary">Explain</button>
+      </section>
+
+      <section id="tab-quiz" class="panel" hidden>
+        <input id="quiz-in" placeholder="Topic, e.g. Rotational motion – moment of inertia" />
+        <button id="quiz-go" class="primary">Generate quiz</button>
+        <div id="quiz-box"></div>
+      </section>
+
+      <section id="tab-summarize" class="panel" hidden>
+        <p class="hint">Paste notes or a chapter. Short text is summarised on-device; long chapters go to the cloud.</p>
+        <textarea id="sum-in" rows="8" placeholder="Paste your notes…"></textarea>
+        <div class="row">
+          <span id="sum-count" class="hint">0 chars</span>
+          <label class="private"><input type="checkbox" id="sum-private" /> Keep private (on-device only)</label>
+        </div>
+        <button id="sum-go" class="primary">Summarise + key formulas</button>
+      </section>
+
+      <section id="tab-photo" class="panel" hidden>
+        <p class="hint">Snap a problem from your book. Images use the cloud model.</p>
+        <input type="file" id="photo-in" accept="image/*" capture="environment" />
+        <img id="photo-preview" alt="" hidden />
+        <button id="photo-go" class="primary">Solve step by step</button>
+      </section>
+
+      <section id="tab-history" class="panel" hidden>
+        <ul id="history-list" class="history"></ul>
+      </section>
+
+      <section id="output" class="output" hidden>
+        <div class="meta"><span id="badge" class="badge"></span><span id="why" class="hint"></span></div>
+        <div id="answer" class="answer"></div>
+      </section>
+    </main>
+
+    <footer>Runs on <b>Firebase AI Logic</b> hybrid inference · Gemini Nano on-device · Gemini in the cloud</footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

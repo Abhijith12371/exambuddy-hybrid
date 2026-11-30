@@ -1,0 +1,8 @@
+{
+  "projects": { "default": "your-firebase-project-id" },
+  "targets": {
+    "your-firebase-project-id": {
+      "hosting": { "exambuddy": ["your-hosting-site-id"] }
+    }
+  }
+}

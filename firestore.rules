@@ -1,0 +1,15 @@
+// NOT deployed automatically (this project shares Firestore with other apps).
+// Paste the `match /users/{uid}/history/{entry}` block INSIDE your existing
+// `match /databases/{database}/documents { ... }` in Firebase console > Firestore > Rules.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each student can only read/write their own study history.
+    match /users/{uid}/history/{entry} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['kind', 'prompt', 'answer', 'source', 'createdAt'])
+        && request.resource.data.source in ['on_device', 'in_cloud'];
+    }
+  }
+}
