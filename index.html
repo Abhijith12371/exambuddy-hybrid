@@ -1,171 +1,449 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="cosmic">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ExamBuddy Hybrid</title>
+    <title>ExamBuddy — Hybrid AI Study Companion</title>
     <meta name="description" content="A JEE study companion that runs AI on-device with Gemini Nano and falls back to the cloud." />
-    <meta name="theme-color" content="#4f46e5" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M17.5 5 9 18h6l-1.5 9L23 14h-6z' fill='white'/%3E%3C/svg%3E" />
+    <meta name="theme-color" content="#0b0a17" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M17.5 5 9 18h6l-1.5 9L23 14h-6z' fill='white'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <div class="shell">
-      <!-- Sidebar (desktop) / bottom bar (mobile) -->
+      <!-- Sidebar (desktop) / top+bottom bar (mobile) -->
       <aside class="side">
-        <div class="brand">
+        <div class="side-scene" aria-hidden="true"></div>
+
+        <div class="brand" role="button" tabindex="0" id="brand-home" title="Go to Explain">
           <span class="logo" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M13.5 2 5 14.5h6L9.5 22 19 9.5h-6z" /></svg>
           </span>
-          <span class="brand-text">ExamBuddy<small>Hybrid</small></span>
+          <span class="brand-text">
+            <strong>ExamBuddy</strong>
+            <small>HYBRID • AI STUDY COMPANION</small>
+          </span>
         </div>
+
         <nav class="nav" role="tablist" aria-label="Study modes">
-          <button data-tab="explain" class="active" role="tab">
-            <svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.7V18a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 3Zm-2 18h4" /></svg>
+          <button data-tab="explain" class="active" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3zm6.5 11.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2zM5.5 14.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8z" /></svg>
             <span>Explain</span>
           </button>
-          <button data-tab="quiz" role="tab">
+          <button data-tab="quiz" role="tab" aria-selected="false">
             <svg viewBox="0 0 24 24"><path d="M9 11l2 2 4-4M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" /></svg>
             <span>Quiz</span>
           </button>
-          <button data-tab="summarize" role="tab">
+          <button data-tab="summarize" role="tab" aria-selected="false">
             <svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm2 9h6m-6 4h6" /></svg>
             <span>Summarise</span>
           </button>
-          <button data-tab="photo" role="tab">
+          <button data-tab="photo" role="tab" aria-selected="false">
             <svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Zm8 9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" /></svg>
-            <span>Photo</span>
+            <span>Photo Solve</span>
+            <em class="nav-pill">NEW</em>
           </button>
-          <button data-tab="history" role="tab">
+          <button data-tab="history" role="tab" aria-selected="false">
             <svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M3.5 12a8.5 8.5 0 1 0 2.5-6M3 4v4h4" /></svg>
             <span>History</span>
           </button>
         </nav>
 
-        <div class="engine card-lite">
-          <p class="eyebrow">AI engine</p>
-          <div class="engine-row"><span class="dot" id="nano-dot"></span><span id="nano">Checking Gemini Nano…</span></div>
-          <div class="engine-row net-row"><span class="dot" id="net-dot"></span><span id="net">…</span></div>
-          <button id="dl" class="btn-sm" hidden>Download Gemini Nano</button>
-          <div class="tally" id="tally" hidden>
-            <div><b id="tally-device">0</b><span>on-device</span></div>
-            <div><b id="tally-cloud">0</b><span>cloud</span></div>
+        <div class="side-bottom">
+          <div class="engine card-lite">
+            <p class="eyebrow">
+              <svg class="spark-ic" viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z" /></svg>
+              AI Engine
+            </p>
+            <div class="engine-row" title="Local on-device inference status">
+              <span class="dot" id="nano-dot"></span>
+              <span class="engine-label" id="nano">Gemini Nano (On-device)</span>
+            </div>
+            <div class="engine-row net-row" title="Cloud fallback status">
+              <span class="dot" id="net-dot"></span>
+              <span class="engine-label" id="net">Gemini (Cloud)</span>
+              <svg class="cloud-ic" viewBox="0 0 24 24"><path d="M17.5 19H9a5 5 0 1 1 1.2-9.85A6 6 0 0 1 21 12.5a4.5 4.5 0 0 1-3.5 6.5Z" /></svg>
+            </div>
+            <button id="dl" class="btn-sm" hidden>Download Gemini Nano</button>
+            <div class="tally" id="tally">
+              <div class="tally-item">
+                <svg class="tally-ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M2 20h20" /></svg>
+                <div class="tally-meta">
+                  <b id="tally-device">0</b>
+                  <span>On-device</span>
+                </div>
+              </div>
+              <div class="tally-item">
+                <svg class="tally-ic" viewBox="0 0 24 24"><path d="M17.5 19H9a5 5 0 1 1 1.2-9.85A6 6 0 0 1 21 12.5a4.5 4.5 0 0 1-3.5 6.5Z" /></svg>
+                <div class="tally-meta">
+                  <b id="tally-cloud">0</b>
+                  <span>Cloud</span>
+                </div>
+              </div>
+            </div>
           </div>
+
+          <button class="side-settings" id="settings-open" type="button">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" /></svg>
+            <span>Settings</span>
+          </button>
         </div>
       </aside>
 
-      <main class="main">
-        <!-- Explain -->
-        <section id="tab-explain" class="panel">
-          <header class="hero">
-            <h1>Ask any doubt</h1>
-            <p>Step-by-step explanations for JEE Physics, Chemistry and Maths. Short doubts are answered on your device, so it's instant, free and works offline.</p>
-          </header>
-          <div class="composer">
-            <div class="seg" id="subject" role="radiogroup" aria-label="Subject">
-              <button class="on" data-v="Physics">Physics</button>
-              <button data-v="Chemistry">Chemistry</button>
-              <button data-v="Mathematics">Maths</button>
-            </div>
-            <textarea id="explain-in" rows="3" placeholder="Why is the work done by a conservative force path-independent?"></textarea>
-            <div class="composer-foot">
-              <label class="switch"><input type="checkbox" id="explain-private" /><span class="track"></span>Keep private</label>
-              <span class="route-hint" data-for="explain"></span>
-              <button id="explain-go" class="btn">Explain <kbd>Ctrl ↵</kbd></button>
-            </div>
-          </div>
-          <div class="chips" data-target="explain-in">
-            <button>Difference between mass and weight</button>
-            <button>What is hybridisation in chemistry?</button>
-            <button>Intuition behind integration by parts</button>
-            <button>Why does a satellite not fall to Earth?</button>
-          </div>
-        </section>
+      <!-- Main Stage -->
+      <div class="stage">
+        <!-- Ambient Hero Illustration + Bottom Waves -->
+        <div class="hero-art" aria-hidden="true">
+          <img src="/assets/hero-student.jpg" alt="" id="hero-art-img" />
+        </div>
+        <div class="ambient-glow" aria-hidden="true"></div>
+        <svg class="bottom-waves" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="wave1" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#6d28d9" stop-opacity="0" />
+              <stop offset="35%" stop-color="#8b5cf6" stop-opacity="0.55" />
+              <stop offset="70%" stop-color="#c084fc" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#6366f1" stop-opacity="0.1" />
+            </linearGradient>
+            <linearGradient id="wave2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.1" />
+              <stop offset="50%" stop-color="#a855f7" stop-opacity="0.5" />
+              <stop offset="100%" stop-color="#ec4899" stop-opacity="0.35" />
+            </linearGradient>
+          </defs>
+          <path d="M0,165 C280,100 540,210 860,150 C1140,95 1300,140 1440,80 L1440,220 L0,220 Z" fill="url(#wave1)" opacity="0.22" />
+          <path d="M0,185 C340,120 620,215 960,150 C1210,105 1350,115 1440,65" fill="none" stroke="url(#wave1)" stroke-width="2.5" />
+          <path d="M0,205 C380,150 690,225 1040,168 C1260,130 1370,135 1440,95" fill="none" stroke="url(#wave2)" stroke-width="1.8" opacity="0.8" />
+        </svg>
 
-        <!-- Quiz -->
-        <section id="tab-quiz" class="panel" hidden>
-          <header class="hero">
-            <h1>Quiz yourself</h1>
-            <p>Five JEE-style MCQs on any topic, with instant scoring and a one-line reason for every answer.</p>
-          </header>
-          <div class="composer row-composer">
-            <input id="quiz-in" placeholder="Topic, e.g. Rotational motion: moment of inertia" />
-            <button id="quiz-go" class="btn">Generate</button>
-          </div>
-          <span class="route-hint" data-for="quiz"></span>
-          <div class="chips" data-target="quiz-in">
-            <button>Projectile motion</button>
-            <button>Chemical equilibrium</button>
-            <button>Definite integrals</button>
-            <button>Electrostatics: Gauss's law</button>
-          </div>
-          <div id="quiz-progress" class="progress" hidden><div></div></div>
-          <div id="quiz-box" class="quiz"></div>
-        </section>
-
-        <!-- Summarise -->
-        <section id="tab-summarize" class="panel" hidden>
-          <header class="hero">
-            <h1>Summarise a chapter</h1>
-            <p>Paste notes and get revision bullets, every key formula and one common mistake. Short notes stay on-device; long chapters go to the cloud.</p>
-          </header>
-          <div class="composer">
-            <textarea id="sum-in" rows="9" placeholder="Paste your notes or a chapter here…"></textarea>
-            <div class="meter"><div id="sum-meter"></div></div>
-            <div class="composer-foot">
-              <label class="switch"><input type="checkbox" id="sum-private" /><span class="track"></span>Keep private</label>
-              <span class="route-hint" data-for="summarize"></span>
-              <span id="sum-count" class="muted">0 chars</span>
-              <button id="sum-go" class="btn">Summarise</button>
-            </div>
-          </div>
-        </section>
-
-        <!-- Photo -->
-        <section id="tab-photo" class="panel" hidden>
-          <header class="hero">
-            <h1>Solve from a photo</h1>
-            <p>Snap a problem from your textbook or paper. Images go to Gemini in the cloud for a worked solution.</p>
-          </header>
-          <label class="drop" id="drop">
-            <input type="file" id="photo-in" accept="image/*" capture="environment" />
-            <img id="photo-preview" alt="Selected problem" hidden />
-            <span class="drop-empty" id="drop-empty">
-              <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
-              <b>Drop a photo or tap to choose</b>
-              <span class="muted">JPG or PNG · phone camera works too</span>
-            </span>
-          </label>
-          <div class="composer-foot plain">
-            <span class="route-hint" data-for="photo"></span>
-            <button id="photo-go" class="btn" disabled>Solve step by step</button>
-          </div>
-        </section>
-
-        <!-- History -->
-        <section id="tab-history" class="panel" hidden>
-          <header class="hero">
-            <h1>Your study history</h1>
-            <p>Saved on this device and synced to the cloud when you're online. Tap an entry to read it again.</p>
-          </header>
-          <ul id="history-list" class="history"></ul>
-        </section>
-
-        <!-- Shared answer card -->
-        <article id="output" class="answer-card" hidden aria-live="polite">
-          <header class="answer-head">
-            <span id="badge" class="badge"></span>
-            <span id="why" class="muted"></span>
-            <button id="copy" class="icon-btn" title="Copy answer" aria-label="Copy answer">
-              <svg viewBox="0 0 24 24"><path d="M9 9h10v10H9zM5 15V5h10" /></svg>
+        <!-- Top Utility Header -->
+        <header class="topbar">
+          <div class="topbar-actions">
+            <button type="button" class="status-pill" id="top-status-pill" aria-expanded="false">
+              <span class="status-dot" id="top-status-dot"></span>
+              <span id="top-status-text">Runs Offline</span>
             </button>
-          </header>
-          <div id="answer" class="prose"></div>
-        </article>
 
-        <footer class="foot">Powered by <b>Firebase AI Logic</b> hybrid inference · Gemini Nano on-device · Gemini in the cloud</footer>
-      </main>
+            <div class="popover-anchor">
+              <button type="button" class="top-circle-btn" id="notif-btn" aria-label="Notifications" aria-expanded="false">
+                <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" /></svg>
+                <span class="notif-dot" id="notif-dot"></span>
+              </button>
+              <div class="popover" id="notif-popover" hidden>
+                <div class="popover-head">
+                  <strong>Study Updates</strong>
+                  <button type="button" class="link-btn" id="notif-clear">Mark read</button>
+                </div>
+                <ul class="notif-list">
+                  <li><span class="n-badge device">⚡</span><div><b>Hybrid AI Active</b><small>Short doubts stay fast & free on your device.</small></div></li>
+                  <li><span class="n-badge purple">📷</span><div><b>Photo Solve is live</b><small>Snap any textbook problem for worked steps.</small></div></li>
+                  <li><span class="n-badge cloud">🎯</span><div><b>Pro tip: Ctrl + Enter</b><small>Submit doubts instantly from your keyboard.</small></div></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="popover-anchor">
+              <button type="button" class="avatar-btn" id="profile-btn" aria-label="Study profile" aria-expanded="false">
+                <img src="/assets/avatar.jpg" alt="Student avatar" class="avatar-img" />
+                <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+              <div class="popover profile-pop" id="profile-popover" hidden>
+                <div class="profile-top">
+                  <img src="/assets/avatar.jpg" alt="" class="avatar-img lg" />
+                  <div>
+                    <strong>JEE Aspirant</strong>
+                    <small id="profile-sync">Local + Cloud Sync</small>
+                  </div>
+                </div>
+                <div class="profile-stats">
+                  <div><b id="stat-total">0</b><span>Doubts solved</span></div>
+                  <div><b id="stat-local-pct">100%</b><span>On-device</span></div>
+                </div>
+                <button type="button" class="pop-action" data-go-tab="history">View Study History</button>
+                <button type="button" class="pop-action" id="profile-open-settings">Preferences & AI Engine</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main class="main">
+          <!-- Explain -->
+          <section id="tab-explain" class="panel">
+            <header class="hero hero-explain">
+              <span class="hero-spark" aria-hidden="true">✦</span>
+              <h1>
+                Ask any <span class="hl-purple">doubt</span><br />
+                and understand it <span class="hl-underline">deeply.<svg viewBox="0 0 180 14" preserveAspectRatio="none"><path d="M3 10.5 Q 88 2 177 8.5" /></svg></span>
+              </h1>
+              <p>Step-by-step explanations for JEE Physics, Chemistry and Maths. Instant, accurate and works offline on your device.</p>
+              <div class="feature-pills" role="list">
+                <button type="button" class="f-pill" data-tip="Gemini Nano answers short doubts even without Wi-Fi.">
+                  <svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" /></svg>
+                  Offline Ready
+                </button>
+                <button type="button" class="f-pill" data-tip="Clear numbered derivations, key formulas & quick-check questions.">
+                  <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" /></svg>
+                  Step-by-Step
+                </button>
+                <button type="button" class="f-pill" data-tip="Tailored specifically for JEE Main & Advanced concepts.">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" fill="currentColor" /></svg>
+                  JEE Focused
+                </button>
+                <button type="button" class="f-pill" data-tip="On-device inference is completely free with zero token limits.">
+                  <svg viewBox="0 0 24 24"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z" /></svg>
+                  100% Free
+                </button>
+              </div>
+            </header>
+
+            <div class="composer glow-card" id="explain-composer">
+              <div class="seg" id="subject" role="radiogroup" aria-label="Subject">
+                <button class="on" data-v="Physics" type="button">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" /><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)" /><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)" /><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(90 12 12)" /></svg>
+                  Physics
+                </button>
+                <button data-v="Chemistry" type="button">
+                  <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v5.5L5.2 17a2.5 2.5 0 0 0 2.15 3.75h9.3A2.5 2.5 0 0 0 18.8 17L14 8.5V3M7.5 14h9" /></svg>
+                  Chemistry
+                </button>
+                <button data-v="Mathematics" type="button">
+                  <svg viewBox="0 0 24 24"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z" /></svg>
+                  Maths
+                </button>
+              </div>
+              <textarea id="explain-in" rows="3" placeholder="Ask your Physics doubt..."></textarea>
+              <div class="composer-foot">
+                <label class="switch">
+                  <input type="checkbox" id="explain-private" />
+                  <span class="track"></span>
+                  Keep private
+                </label>
+                <span class="route-hint" data-for="explain"></span>
+                <div class="composer-tools">
+                  <button type="button" class="tool-icon-btn" id="explain-img-btn" title="Solve from a photo">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="m21 15-5-5L5 20" /></svg>
+                  </button>
+                  <button type="button" class="tool-icon-btn" id="explain-mic-btn" title="Speak your doubt">
+                    <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10a7 7 0 0 0 14 0M12 19v3m-3 0h6" /></svg>
+                  </button>
+                  <button id="explain-go" class="btn btn-glow" type="button">
+                    <svg class="btn-spark" viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z" /></svg>
+                    <span>Explain</span>
+                    <kbd>Ctrl ↵</kbd>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="popular-section">
+              <div class="popular-head">
+                <span class="pop-spark">✦</span>
+                <span>Try these popular doubts</span>
+              </div>
+              <div class="chips doubt-grid" data-target="explain-in">
+                <button type="button" class="doubt-card" data-subject="Physics" data-prompt="Difference between mass and weight?">
+                  <span class="d-ic amber">
+                    <svg viewBox="0 0 24 24"><path d="M6 19h12l-1.5-9h-9L6 19Zm3-9a3 3 0 1 1 6 0" /></svg>
+                  </span>
+                  <span class="d-txt">Difference between mass and weight?</span>
+                </button>
+                <button type="button" class="doubt-card" data-subject="Chemistry" data-prompt="What is hybridisation in chemistry?">
+                  <span class="d-ic purple">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5" /><circle cx="12" cy="5" r="2" /><circle cx="18" cy="16" r="2" /><circle cx="6" cy="16" r="2" /><path d="M12 7v2.5M14.1 13.3l2.2 1.5M9.9 13.3l-2.2 1.5" /></svg>
+                  </span>
+                  <span class="d-txt">What is hybridisation in chemistry?</span>
+                </button>
+                <button type="button" class="doubt-card" data-subject="Mathematics" data-prompt="Intuition behind integration by parts?">
+                  <span class="d-ic blue">
+                    <span class="math-sym">∫</span>
+                  </span>
+                  <span class="d-txt">Intuition behind integration by parts?</span>
+                </button>
+                <button type="button" class="doubt-card" data-subject="Physics" data-prompt="Why does a satellite not fall to Earth?">
+                  <span class="d-ic violet">
+                    <svg viewBox="0 0 24 24"><path d="m13 7 4 4m-9 1 4 4m-5-2-3 3 2 2 3-3m7-11 3-3 2 2-3 3m-4 4 3 3-3 3-3-3m-4-4-3-3 3-3 3 3" /></svg>
+                  </span>
+                  <span class="d-txt">Why does a satellite not fall to Earth?</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Quiz -->
+          <section id="tab-quiz" class="panel" hidden>
+            <header class="hero">
+              <span class="hero-spark" aria-hidden="true">✦</span>
+              <h1>Quiz <span class="hl-purple">yourself</span></h1>
+              <p>Five JEE-style MCQs on any topic, with instant scoring and a one-line reason for every answer.</p>
+            </header>
+            <div class="composer row-composer glow-card">
+              <input id="quiz-in" placeholder="Topic, e.g. Rotational motion: moment of inertia" />
+              <button id="quiz-go" class="btn btn-glow" type="button">
+                <svg class="btn-spark" viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z" /></svg>
+                <span>Generate</span>
+              </button>
+            </div>
+            <div class="hint-row">
+              <span class="route-hint" data-for="quiz"></span>
+            </div>
+            <div class="chips pill-chips" data-target="quiz-in">
+              <button type="button">Projectile motion</button>
+              <button type="button">Chemical equilibrium</button>
+              <button type="button">Definite integrals</button>
+              <button type="button">Electrostatics: Gauss's law</button>
+            </div>
+            <div id="quiz-progress" class="progress" hidden><div></div></div>
+            <div id="quiz-box" class="quiz"></div>
+          </section>
+
+          <!-- Summarise -->
+          <section id="tab-summarize" class="panel" hidden>
+            <header class="hero">
+              <span class="hero-spark" aria-hidden="true">✦</span>
+              <h1>Summarise a <span class="hl-purple">chapter</span></h1>
+              <p>Paste notes and get revision bullets, every key formula and one common mistake. Short notes stay on-device; long chapters go to the cloud.</p>
+            </header>
+            <div class="composer glow-card">
+              <textarea id="sum-in" rows="8" placeholder="Paste your JEE notes or a chapter here…"></textarea>
+              <div class="meter"><div id="sum-meter"></div></div>
+              <div class="composer-foot">
+                <label class="switch">
+                  <input type="checkbox" id="sum-private" />
+                  <span class="track"></span>
+                  Keep private
+                </label>
+                <span class="route-hint" data-for="summarize"></span>
+                <span id="sum-count" class="muted">0 chars</span>
+                <div class="composer-tools">
+                  <button type="button" class="btn-ghost-sm" id="sum-sample-btn">Load sample notes</button>
+                  <button id="sum-go" class="btn btn-glow" type="button">
+                    <svg class="btn-spark" viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z" /></svg>
+                    <span>Summarise</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Photo -->
+          <section id="tab-photo" class="panel" hidden>
+            <header class="hero">
+              <span class="hero-spark" aria-hidden="true">✦</span>
+              <h1>Solve from a <span class="hl-purple">photo</span></h1>
+              <p>Snap a problem from your textbook or paper. Images go to Gemini in the cloud for a worked step-by-step solution.</p>
+            </header>
+            <label class="drop glow-card" id="drop">
+              <input type="file" id="photo-in" accept="image/*" capture="environment" />
+              <img id="photo-preview" alt="Selected problem" hidden />
+              <span class="drop-empty" id="drop-empty">
+                <span class="drop-circle">
+                  <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
+                </span>
+                <b>Drop a photo or tap to choose</b>
+                <span class="muted">JPG or PNG · phone camera & clipboard paste (Ctrl+V) work too</span>
+              </span>
+            </label>
+            <div class="composer-foot plain">
+              <span class="route-hint" data-for="photo"></span>
+              <div class="composer-tools">
+                <button type="button" id="photo-clear" class="btn-ghost-sm" hidden>Clear photo</button>
+                <button id="photo-go" class="btn btn-glow" type="button" disabled>
+                  <svg class="btn-spark" viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z" /></svg>
+                  <span>Solve step by step</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- History -->
+          <section id="tab-history" class="panel" hidden>
+            <header class="hero">
+              <span class="hero-spark" aria-hidden="true">✦</span>
+              <h1>Your study <span class="hl-purple">history</span></h1>
+              <p>Saved on this device and synced to the cloud when you're online. Tap an entry to read it again.</p>
+            </header>
+            <div class="history-filters" id="history-filters">
+              <button type="button" class="on" data-filter="all">All</button>
+              <button type="button" data-filter="explain">Explain</button>
+              <button type="button" data-filter="quiz">Quiz</button>
+              <button type="button" data-filter="summary">Summary</button>
+              <button type="button" data-filter="photo">Photo</button>
+            </div>
+            <ul id="history-list" class="history"></ul>
+          </section>
+
+          <!-- Shared answer card -->
+          <article id="output" class="answer-card glow-card" hidden aria-live="polite">
+            <header class="answer-head">
+              <span id="badge" class="badge"></span>
+              <span id="why" class="muted"></span>
+              <button id="copy" class="icon-btn" title="Copy answer" aria-label="Copy answer" type="button">
+                <svg viewBox="0 0 24 24"><path d="M9 9h10v10H9zM5 15V5h10" /></svg>
+              </button>
+            </header>
+            <div id="answer" class="prose"></div>
+          </article>
+
+          <footer class="foot">Powered by <b>Firebase AI Logic</b> hybrid inference · Gemini Nano on-device · Gemini in the cloud</footer>
+        </main>
+      </div>
     </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-backdrop" id="settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-card glow-card">
+        <header class="modal-head">
+          <h2 id="settings-title">Settings & Hybrid AI</h2>
+          <button type="button" class="icon-btn" id="settings-close" aria-label="Close settings">
+            <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </header>
+        <div class="modal-body">
+          <div class="setting-row">
+            <div>
+              <strong>Default Privacy Mode</strong>
+              <p class="muted">Always keep new doubts & summaries strictly on-device.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="pref-private" />
+              <span class="track"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Reduced Motion</strong>
+              <p class="muted">Disable ambient glow pulses and hover transitions.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="pref-motion" />
+              <span class="track"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>On-device AI Engine</strong>
+              <p class="muted" id="modal-nano-status">Checking Gemini Nano availability…</p>
+            </div>
+            <button type="button" class="btn-sm" id="modal-nano-refresh">Recheck</button>
+          </div>
+          <div class="shortcuts-box">
+            <p class="eyebrow">Keyboard Shortcuts</p>
+            <div class="shortcut-grid">
+              <span>Submit doubt / summary</span><kbd>Ctrl + ↵</kbd>
+              <span>Paste image on Photo tab</span><kbd>Ctrl + V</kbd>
+              <span>Switch tabs (Explain–History)</span><kbd>Alt + 1–5</kbd>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

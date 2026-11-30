@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1500px; height: 1000px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", Inter, system-ui, sans-serif;
+    color: #ececf0;
+    background:
+      radial-gradient(900px 600px at 85% 10%, rgba(122,167,255,0.22), transparent 60%),
+      radial-gradient(800px 600px at 10% 100%, rgba(52,211,153,0.18), transparent 60%),
+      #111114;
+    display: grid; grid-template-columns: 1fr 640px; align-items: center; gap: 56px;
+    padding: 0 90px;
+  }
+  .logo { display: inline-grid; place-items: center; width: 84px; height: 84px; border-radius: 22px; background: #6d66ff; box-shadow: 0 12px 40px rgba(109,102,255,0.45); }
+  .logo svg { width: 50px; height: 50px; fill: #fff; }
+  h1 { margin-top: 34px; font-size: 104px; line-height: 0.95; letter-spacing: -3px; font-weight: 800; }
+  h1 span { display: block; color: #8b85ff; }
+  .tag { margin-top: 30px; font-size: 38px; line-height: 1.3; color: #c9c9d2; font-weight: 500; }
+  .tag b { color: #34d399; font-weight: 700; }
+  .tag i { font-style: normal; color: #7aa7ff; font-weight: 700; }
+  .pills { margin-top: 40px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .pill { font-size: 22px; font-weight: 600; padding: 9px 18px; white-space: nowrap; border-radius: 99px; border: 1.5px solid #34343c; color: #b4b4be; background: rgba(255,255,255,0.03); }
+
+  /* mock app card */
+  .card { border-radius: 28px; background: #19191d; border: 1.5px solid #2c2c33; box-shadow: 0 30px 80px rgba(0,0,0,0.55); overflow: hidden; }
+  .head { display: flex; align-items: center; gap: 14px; padding: 22px 26px; background: #222228; border-bottom: 1.5px solid #2c2c33; }
+  .badge { white-space: nowrap; flex: none; font-size: 22px; font-weight: 700; padding: 8px 16px; border-radius: 99px; }
+  .dev { background: #12322a; color: #34d399; }
+  .cld { background: #1a2643; color: #7aa7ff; }
+  .muted { color: #9b9ba5; font-size: 21px; }
+  .q { padding: 26px 30px 6px; font-size: 25px; font-weight: 700; color: #fff; }
+  .body { padding: 10px 30px 28px; font-size: 22px; line-height: 1.55; color: #d4d4db; }
+  .body li { margin: 6px 0 6px 28px; }
+  .body b { color: #fff; }
+  .check { margin-top: 16px; padding: 14px 18px; border-left: 4px solid #8b85ff; border-radius: 0 14px 14px 0; background: #24234a; color: #e2e1ff; }
+  .route { display: flex; align-items: center; gap: 14px; padding: 18px 30px; border-top: 1.5px solid #2c2c33; background: #151518; }
+  .route .muted { font-size: 20px; }
+  .stack { display: grid; gap: 22px; }
+  .mini { display: flex; align-items: center; gap: 14px; padding: 18px 26px; border-radius: 22px; background: #19191d; border: 1.5px solid #2c2c33; font-size: 22px; color: #c9c9d2; }
+</style>
+</head>
+<body>
+  <section>
+    <span class="logo"><svg viewBox="0 0 24 24"><path d="M13.5 2 5 14.5h6L9.5 22 19 9.5h-6z"/></svg></span>
+    <h1>ExamBuddy<span>Hybrid</span></h1>
+    <p class="tag">Your JEE tutor runs <b>on your device</b> when it can and in the <i>cloud</i> when it must.</p>
+    <div class="pills">
+      <span class="pill">Gemini Nano</span>
+      <span class="pill">Works offline</span>
+      <span class="pill">Firebase AI Logic</span>
+    </div>
+  </section>
+
+  <div class="stack">
+    <div class="card">
+      <div class="head"><span class="badge dev">⚡ On-device</span><span class="muted">Short task: answered on your device</span></div>
+      <p class="q">Why does a satellite not fall to Earth?</p>
+      <div class="body">
+        <ol>
+          <li>It <b>is</b> falling, all the time.</li>
+          <li>Its sideways speed makes it miss the Earth.</li>
+          <li>Gravity bends its path: <b style="white-space:nowrap">GMm/r² = mv²/r</b></li>
+        </ol>
+        <p class="check"><b>Quick check:</b> what happens if its speed drops?</p>
+      </div>
+    </div>
+    <div class="mini"><span class="badge cld">☁️ Cloud</span>Long chapters and photos go to Gemini</div>
+    <div class="mini"><span class="badge dev">🔒 Private</span>Personal notes never leave the device</div>
+  </div>
+</body>
+</html>
