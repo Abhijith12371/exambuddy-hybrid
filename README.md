@@ -1,5 +1,7 @@
 # ExamBuddy Hybrid
 
+**Live demo: https://exambuddy-hybrid.web.app**. Open it in desktop Chrome to get on-device Gemini Nano.
+
 **A JEE study companion that runs AI on your laptop when it can and in the cloud when it must.** Built with **Firebase AI Logic hybrid inference** (Gemini Nano in Chrome + Gemini in the cloud) for #BuildHybridAI.
 
 ## The problem
